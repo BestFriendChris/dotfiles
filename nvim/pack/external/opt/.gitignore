@@ -1,0 +1,2 @@
+nvim-treesitter/parser/*.so
+nvim-treesitter/parser-info/*

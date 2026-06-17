@@ -78,7 +78,7 @@ command! BfcEnsureTreeSitter call s:EnsureTreeSitter()
 
 function! s:TreeSitterSetup() abort
   lua <<EOF
-  require'nvim-treesitter.configs'.setup {
+  require'nvim-treesitter'.setup {
     auto_install = true,
     highlight = {
       enable = true
