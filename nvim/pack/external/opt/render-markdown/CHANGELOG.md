@@ -2,10 +2,24 @@
 
 ## Pre-release
 
+## 8.13.0 (2026-06-18)
+
 ### Features
 
 - allow inline code left and right icon highlight to be specified [e9d7409](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/e9d7409c2d604dc12589c00ef922e08e3998e000)
 - improve table start column tracking [2247dcd](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/2247dcd1ff0c223cfa7e317783f89b8d00457ce6)
+- ability to not conceal wikilink destination when there is an alias [d67113f](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/d67113f11384c0dad96fced2f7b91f1fc811e97f)
+- configurable code block background inset [#643](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/643)
+  [3f3eea9](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/3f3eea97b80839f629c951ca660ffd125bfa5b34)
+- allow rendering when window is in diff mode [#645](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/645)
+  [629eb95](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/629eb9533ec989d9d5c6cab8f3ad5372422c24e0)
+- add snacks.nvim image as conflict if latex is enabled [dcb7751](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/dcb77511efb1665b5073d8396a0033b3e4d680f6)
+- improvements to testing setup [#666](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/666)
+  [#667](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/667)
+  [ae8e75f](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/ae8e75f098ace7447c725bf1f0493d57294ddbe2)
+  [7bb5e54](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/7bb5e54102cf140e12a7eb0f6ddf2f73c3b43922)
+- support toggling inline and block latex individually [#668](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/668)
+  [fb0e70c](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/fb0e70cdca1bf748a838ef96cfadba1550b8925f)
 
 ### Bug Fixes
 
@@ -14,10 +28,19 @@
 - heading padding column offset inside block quotes [#629](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/629)
 - handle footnotes in link_reference_definition nodes [#632](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/632)
   [35c1925](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/35c19259bbb8ea0894fa525246c0a6b040314eaa)
+- check global Obsidian.opts for Obsidian.nvim in healthcheck [#633](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/633)
+  [54d4b54](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/54d4b5431e9634ee3d8d30784e017239b5b89d41)
+- conceal padding spaces in multi-backtick code spans per CommonMark spec [#635](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/635)
+- false positive link matching [#650](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/650)
+  [ff2fcd6](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/ff2fcd6f2c7b69ae2c08ebfb003b644b0d8b9acb)
+- handle checkbox rendering in single line nested lists [#659](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/659)
+  [5adf089](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/5adf0895310c1904e5abfaad40a2baad7fe44a07)
 
 ### Collaborator Shoutouts
 
 - @qq3g7bad
+- @0x1b2c
+- @okuuva
 
 ## 8.12.0 (2026-03-08)
 

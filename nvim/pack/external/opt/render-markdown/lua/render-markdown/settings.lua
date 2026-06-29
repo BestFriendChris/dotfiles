@@ -390,6 +390,7 @@ M.code = {}
 ---@field language_pad number
 ---@field disable string[]
 ---@field disable_background boolean|string[]
+---@field background_inset integer
 ---@field width render.md.code.Width
 ---@field left_margin number
 ---@field left_pad number
@@ -478,6 +479,8 @@ M.code.default = {
     -- Use a boolean to make behavior apply to all languages.
     -- Borders above & below blocks will continue to be rendered.
     disable_background = { 'diff' },
+    -- Number of lines from start/end to skip rendering background.
+    background_inset = 1,
     -- Width of the code block background.
     -- | block | width of the code block  |
     -- | full  | full width of the window |
@@ -559,6 +562,7 @@ function M.code.schema()
         disable_background = {
             union = { { list = { type = 'string' } }, { type = 'boolean' } },
         },
+        background_inset = { type = 'number' },
         width = { enum = M.code.width },
         left_margin = { type = 'number' },
         left_pad = { type = 'number' },
@@ -1182,6 +1186,8 @@ M.latex = {}
 
 ---@class (exact) render.md.latex.Config: render.md.base.Config
 ---@field converter string|string[]
+---@field inline boolean
+---@field block boolean
 ---@field highlight string
 ---@field position render.md.latex.Position
 ---@field top_pad integer
@@ -1203,6 +1209,10 @@ M.latex.default = {
     -- Executable used to convert latex formula to rendered unicode.
     -- If a list is provided the commands run in order until the first success.
     converter = { 'utftex', 'latex2text' },
+    -- Render inline latex formulas.
+    inline = true,
+    -- Render block latex formulas.
+    block = true,
     -- Highlight for latex blocks.
     highlight = 'RenderMarkdownMath',
     -- Determines where latex formula is rendered relative to block.
@@ -1222,6 +1232,8 @@ function M.latex.schema()
         converter = {
             union = { { list = { type = 'string' } }, { type = 'string' } },
         },
+        inline = { type = 'boolean' },
+        block = { type = 'boolean' },
         highlight = { type = 'string' },
         position = { enum = M.latex.position },
         top_pad = { type = 'number' },
@@ -1265,13 +1277,14 @@ M.link = {}
 ---@class (exact) render.md.link.wiki.Config
 ---@field enabled boolean
 ---@field icon string
+---@field conceal_destination boolean
 ---@field body fun(ctx: render.md.link.wiki.Context): render.md.mark.Text|string?
 ---@field highlight string
 ---@field scope_highlight? string
 
 ---@class (exact) render.md.link.custom.Config
----@field pattern string
 ---@field icon string
+---@field pattern string
 ---@field kind? render.md.link.custom.Kind
 ---@field priority? integer
 ---@field highlight? string
@@ -1280,6 +1293,7 @@ M.link = {}
 M.link.kind = {
     pattern = 'pattern',
     suffix = 'suffix',
+    url = 'url',
 }
 
 ---@type render.md.link.Config
@@ -1324,6 +1338,8 @@ M.link.default = {
         enabled = true,
         -- Inlined with content.
         icon = '󱗖 ',
+        -- Hide destination if there is an alias.
+        conceal_destination = true,
         -- Custom processing for WikiLink body to show.
         body = function()
             return nil
@@ -1337,33 +1353,35 @@ M.link.default = {
     -- contains. Applies to 'image', 'inline_link', 'uri_autolink', and WikiLink nodes.
     -- When multiple patterns match a link the one with the longer pattern is used.
     -- The key is for healthcheck and to allow users to change its values, value type below.
-    -- | pattern   | matched against the destination text                            |
     -- | icon      | gets inlined before the link text                               |
+    -- | pattern   | matched against the destination text                            |
     -- | kind      | optional determines how pattern is checked                      |
     -- |           | pattern | @see :h lua-patterns, is the default if not set       |
     -- |           | suffix  | @see :h vim.endswith()                                |
+    -- |           | url     | similar to pattern with additional prefix checks      |
     -- | priority  | optional used when multiple match, uses pattern length if empty |
     -- | highlight | optional highlight for 'icon', uses fallback highlight if empty |
+    -- stylua: ignore
     custom = {
-        web = { pattern = '^http', icon = '󰖟 ' },
-        apple = { pattern = 'apple%.com', icon = ' ' },
-        discord = { pattern = 'discord%.com', icon = '󰙯 ' },
-        github = { pattern = 'github%.com', icon = '󰊤 ' },
-        gitlab = { pattern = 'gitlab%.com', icon = '󰮠 ' },
-        google = { pattern = 'google%.com', icon = '󰊭 ' },
-        hackernews = { pattern = 'ycombinator%.com', icon = ' ' },
-        linkedin = { pattern = 'linkedin%.com', icon = '󰌻 ' },
-        microsoft = { pattern = 'microsoft%.com', icon = ' ' },
-        neovim = { pattern = 'neovim%.io', icon = ' ' },
-        reddit = { pattern = 'reddit%.com', icon = '󰑍 ' },
-        slack = { pattern = 'slack%.com', icon = '󰒱 ' },
-        stackoverflow = { pattern = 'stackoverflow%.com', icon = '󰓌 ' },
-        steam = { pattern = 'steampowered%.com', icon = ' ' },
-        twitter = { pattern = 'twitter%.com', icon = ' ' },
-        wikipedia = { pattern = 'wikipedia%.org', icon = '󰖬 ' },
-        x = { pattern = 'x%.com', icon = ' ' },
-        youtube = { pattern = 'youtube[^.]*%.com', icon = '󰗃 ' },
-        youtube_short = { pattern = 'youtu%.be', icon = '󰗃 ' },
+        web = { icon = '󰖟 ', pattern = '^http' },
+        apple = { icon = ' ', pattern = 'apple%.com', kind = 'url' },
+        discord = { icon = '󰙯 ', pattern = 'discord%.com', kind = 'url' },
+        github = { icon = '󰊤 ', pattern = 'github%.com', kind = 'url' },
+        gitlab = { icon = '󰮠 ', pattern = 'gitlab%.com', kind = 'url' },
+        google = { icon = '󰊭 ', pattern = 'google%.com', kind = 'url' },
+        hackernews = { icon = ' ', pattern = 'ycombinator%.com', kind = 'url' },
+        linkedin = { icon = '󰌻 ', pattern = 'linkedin%.com', kind = 'url' },
+        microsoft = { icon = ' ', pattern = 'microsoft%.com', kind = 'url' },
+        neovim = { icon = ' ', pattern = 'neovim%.io', kind = 'url' },
+        reddit = { icon = '󰑍 ', pattern = 'reddit%.com', kind = 'url' },
+        slack = { icon = '󰒱 ', pattern = 'slack%.com', kind = 'url' },
+        stackoverflow = { icon = '󰓌 ', pattern = 'stackoverflow%.com', kind = 'url' },
+        steam = { icon = ' ', pattern = 'steampowered%.com', kind = 'url' },
+        twitter = { icon = ' ', pattern = 'twitter%.com', kind = 'url' },
+        wikipedia = { icon = '󰖬 ', pattern = 'wikipedia%.org', kind = 'url' },
+        x = { icon = ' ', pattern = 'x%.com', kind = 'url' },
+        youtube = { icon = '󰗃 ', pattern = 'youtube[^.]*%.com', kind = 'url' },
+        youtube_short = { icon = '󰗃 ', pattern = 'youtu%.be', kind = 'url' },
     },
 }
 
@@ -1372,8 +1390,8 @@ function M.link.schema()
     ---@type render.md.Schema
     local pattern = {
         record = {
-            pattern = { type = 'string' },
             icon = { type = 'string' },
+            pattern = { type = 'string' },
             kind = { optional = true, enum = M.link.kind },
             priority = { optional = true, type = 'number' },
             highlight = { optional = true, type = 'string' },
@@ -1400,6 +1418,7 @@ function M.link.schema()
             record = {
                 enabled = { type = 'boolean' },
                 icon = { type = 'string' },
+                conceal_destination = { type = 'boolean' },
                 body = { type = 'function' },
                 highlight = { type = 'string' },
                 scope_highlight = { optional = true, type = 'string' },
@@ -1772,6 +1791,28 @@ function M.quote.schema()
             union = { { list = { type = 'string' } }, { type = 'string' } },
         },
     })
+end
+
+---@class render.md.render.Settings
+M.render = {}
+
+---@class (exact) render.md.render.Config
+---@field diff boolean
+
+---@type render.md.render.Config
+M.render.default = {
+    -- Whether to render when window is in diff-mode.
+    diff = false,
+}
+
+---@return render.md.Schema
+function M.render.schema()
+    ---@type render.md.Schema
+    return {
+        record = {
+            diff = { type = 'boolean' },
+        },
+    }
 end
 
 ---@class render.md.sign.Settings
